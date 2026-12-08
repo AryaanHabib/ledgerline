@@ -1,0 +1,86 @@
+# Local stack.
+#   docker compose up -d postgres redis rabbitmq     # infrastructure only, run the app with npm
+#   docker compose up -d --build                     # everything, including api/relay/worker
+#
+# Host ports come from .env so a busy port is a one-line change, e.g. POSTGRES_PORT=5433.
+# Remember to update DATABASE_URL / REDIS_URL / AMQP_URL to match.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ledgerline
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro   # creates ledgerline_test on first start
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      retries: 20
+
+  redis:
+    image: redis:7
+    ports: ["${REDIS_PORT:-6379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["${AMQP_PORT:-5672}:5672", "${RABBITMQ_UI_PORT:-15672}:15672"]   # UI login guest/guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      # A plain TCP check on the AMQP port. The usual `rabbitmq-diagnostics ping` needs to read the
+      # Erlang cookie, which fails with "eacces" when the healthcheck runs as a different user than
+      # the broker (seen on Docker Desktop for Windows). Checking the port avoids the cookie entirely.
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/5672' || exit 1"]
+      interval: 3s
+      timeout: 3s
+      start_period: 20s
+      retries: 30
+
+  api:
+    build: .
+    command: npm run api
+    restart: on-failure
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/ledgerline
+      REDIS_URL: redis://redis:6379
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    ports: ["${API_PORT:-4000}:4000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  relay:
+    build: .
+    command: npm run relay
+    restart: on-failure
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/ledgerline
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+  worker:
+    build: .
+    command: npm run worker
+    restart: on-failure
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/ledgerline
+      AMQP_URL: amqp://guest:guest@rabbitmq:5672
+    depends_on:
+      postgres: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

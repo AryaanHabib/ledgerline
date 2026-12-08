@@ -1,0 +1,9 @@
+[
+  { "event_id": "evt_1001", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1001", "loan_id": "loan_001", "amount_cents": 25000, "currency": "CAD", "paid_at": "2026-12-01T15:04:00Z" } },
+  { "event_id": "evt_1002", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1002", "loan_id": "loan_002", "amount_cents": 10000, "currency": "CAD", "paid_at": "2026-12-01T18:30:00Z" } },
+  { "event_id": "evt_1003", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1003", "loan_id": "loan_003", "amount_cents": 50000, "currency": "CAD", "paid_at": "2026-12-02T09:12:00Z" } },
+  { "event_id": "evt_1004", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1004", "loan_id": "loan_001", "amount_cents": 12345, "currency": "CAD", "paid_at": "2026-12-02T20:45:00Z" } },
+  { "event_id": "evt_1005", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1005", "loan_id": "loan_002", "amount_cents": 7500, "currency": "CAD", "paid_at": "2026-12-03T11:00:00Z" } },
+  { "event_id": "evt_1006", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1006", "loan_id": "loan_003", "amount_cents": 30000, "currency": "CAD", "paid_at": "2026-12-04T22:10:00Z" } },
+  { "event_id": "evt_1007", "type": "repayment.succeeded", "data": { "processor_ref": "pr_1007", "loan_id": "loan_001", "amount_cents": 9900, "currency": "CAD", "paid_at": "2026-11-20T10:00:00Z" } }
+]
